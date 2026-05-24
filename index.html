@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raízes do Acre - Anota Pedido PRO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    <style>
+        :root {
+            --marrom: #6b3e26;
+            --marrom-dark: #4b2a1a;
+            --bege: #f5e6d3;
+            --card: #fffaf4;
+            --verde: #2e8b57;
+            --vermelho: #c0392b;
+            --azul: #2980b9;
+            --texto: #2d1b12;
+            --borda: #d7b899;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(rgba(255,255,255,.88), rgba(255,255,255,.88)),
+                        url('https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=1400');
+            background-size: cover;
+            background-attachment: fixed;
+            color: var(--texto);
+        }
+
+        /* LOGIN */
+        #login {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--marrom), var(--marrom-dark));
+            z-index: 999;
+        }
+
+        .login-box {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            width: 95%;
+            max-width: 360px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.3);
+        }
+
+        .login-box h1 {
+            text-align: center;
+            color: var(--marrom);
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            color: var(--verde);
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .login-box p {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #777;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 2px solid #ddd;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: var(--marrom);
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        /* APP */
+        #app {
+            display: none;
+        }
+
+        header {
+            background: linear-gradient(90deg, var(--marrom-dark), var(--marrom));
+            padding: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,.2);
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .logout {
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            background: rgba(255,255,255,.2);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .left {
+            flex: 2;
+        }
+
+        .right {
+            flex: 1;
+            background: var(--card);
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid var(--borda);
+            height: fit-content;
+            position: sticky;
+            top: 90px;
+        }
+
+        /* CATEGORIAS */
+        .categorias {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            scrollbar-width: thin;
+        }
+
+        .categorias button {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            background: white;
+            border: 2px solid var(--borda);
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .categorias .active {
+            background: var(--marrom);
+            color: white;
+        }
+
+        /* PRODUTOS */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 20px;
+            border: 2px solid var(--borda);
+            box-shadow: 0 5px 10px rgba(0,0,0,.08);
+            animation: fade .3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .preco {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--marrom);
+            margin-bottom: 15px;
+        }
+
+        .card button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: auto;
+        }
+
+        .btn-add {
+            background: var(--verde);
+            color: white;
+        }
+
+        .btn-edit {
+            background: var(--azul);
+            color: white;
+            margin-top: 5px !important;
+        }
+
+        .btn-delete {
+            background: var(--vermelho);
+            color: white;
+            margin-top: 5px !important;
+        }
+
+        /* RESUMO DE ITENS EM TELA */
+        .resumo-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed var(--borda);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .item-info {
+            font-size: 14px;
+            line-height: 1.3;
+        }
+
+        .item-qtd-badge {
+            font-weight: bold;
+            color: var(--marrom-dark);
+            font-size: 15px;
+            margin-right: 4px;
+        }
+
+        .item-controles {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .item button {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+        }
+
+        .total {
+            font-size: 26px;
+            font-weight: bold;
+            margin-top: 20px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* BOX */
+        .atendimento-box, .pagamento-box {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid var(--borda);
+            margin-bottom: 20px;
+        }
+
+        .atendimento-box h3, .pagamento-box h3 {
+            margin-bottom: 12px;
+            color: var(--marrom);
+        }
+
+        .atendimento-box select, .atendimento-box input, .pagamento-box select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        /* BOTÕES */
+        .finalizar, .imprimir, .imprimir-termica {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .finalizar { background: var(--verde); }
+        .imprimir { background: var(--marrom); display: none; }
+        .imprimir-termica { background: #e67e22; display: none; text-align: center; text-decoration: none; }
+
+        /* CTA MERCADO PAGO */
+        .btn-apoio {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            padding: 16px;
+            border-radius: 15px;
+            text-decoration: none;
+            background: linear-gradient(90deg, #009ee3, #00b4ff);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 5px 12px rgba(0,0,0,.2);
+            transition: .2s;
+            animation: pulse 2s infinite;
+        }
+
+        .btn-apoio i {
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .btn-apoio:hover { transform: scale(1.02); }
+
+        /* ADMIN */
+        .admin {
+            margin-top: 30px;
+            background: var(--card);
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid var(--marrom);
+        }
+
+        .admin h2 { margin-bottom: 15px; }
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .admin input, .admin select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+        }
+
+        .admin .btn-actions-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .admin button {
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: var(--marrom);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .admin .btn-cancelar {
+            background: #7f8c8d;
+        }
+
+        /* AREA DE IMPRESSÃO */
+        #printArea { display: none; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
+                display: block;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 76mm;
+                padding: 4px;
+                background: white;
+                font-family: 'Courier New', Courier, monospace;
+                font-size: 12px;
+                color: #000;
+                line-height: 1.4;
+            }
+        }
+
+        /* RESPONSIVO */
+        @media(max-width: 900px) {
+            .container { flex-direction: column; }
+            .right { position: relative; top: 0; }
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+    <div class="login-box">
+        <h1>RAÍZES DO ACRE</h1>
+        <h2>Anota Pedido PRO</h2>
+        <p>Palhoça - SC</p>
+        <input type="text" id="user" placeholder="Usuário" autocomplete="username">
+        <input type="password" id="pass" placeholder="Senha">
+        <button onclick="login()">ENTRAR</button>
+        
+        <!-- BOTÃO DE APOIO EXCLUSIVO NA ENTRADA -->
+        <a href="https://mpago.la/2DYZiii" target="_blank" class="btn-apoio">
+            <i class="fa-solid fa-heart"></i> NOS APOIE VIA MERCADO PAGO
+        </a>
+        
+        <!-- ASSINATURA E LOGO BY LUIS C. CHAVES -->
+        <div style="margin-top: 25px; text-align: center; border-top: 1px dashed #ddd; padding-top: 15px;">
+            <span style="font-size: 13px; font-weight: bold; color: var(--marrom); letter-spacing: 1px; display: block; margin-bottom: 3px;">🧑‍💻 Desenvolvido por:</span>
+            <h3 style="font-size: 16px; font-weight: bold; color: var(--marrom-dark); margin-bottom: 4px;">by Luis C. Chaves</h3>
+            <a href="https://wa.me/5548991767050" target="_blank" style="font-size: 14px; color: var(--verde); font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fa-brands fa-whatsapp"></i> (48) 99176-7050
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+    <header>
+        <div class="logo">🌿 Raízes do Acre - PDV</div>
+        <button class="logout" onclick="logout()">Sair</button>
+    </header>
+
+    <div class="container">
+        <!-- ESQUERDA -->
+        <div class="left">
+            <div class="categorias">
+                <button class="active" onclick="filtrar('todos', this)">Todos</button>
+                <button onclick="filtrar('salgados', this)">Salgados</button>
+                <button onclick="filtrar('espetinhos', this)">Espetinhos</button>
+                <button onclick="filtrar('executivos', this)">Pratos Executivos</button>
+                <button onclick="filtrar('porcoes', this)">Porções</button>
+                <button onclick="filtrar('burgers-regionais', this)">Burgers Regionais</button>
+                <button onclick="filtrar('acai', this)">Açaí</button>
+                <button onclick="filtrar('sucos', this)">Sucos Naturais</button>
+                <button onclick="filtrar('tradicionais', this)">Lanches Tradicionais</button>
+                <button onclick="filtrar('frango', this)">Lanches com Frango</button>
+                <button onclick="filtrar('file', this)">Lanches com Filé</button>
+                <button onclick="filtrar('acrescimos', this)">Acréscimos / Adicionais</button>
+            </div>
+
+            <div class="grid" id="produtos"></div>
+
+            <!-- ADMIN -->
+            <div class="admin" id="adminPanel" style="display: none;">
+                <h2 id="adminTitle">⚙️ Cadastrar Novo Produto</h2>
+                <input type="hidden" id="editId" value="">
+                <div class="admin-grid">
+                    <input type="text" id="nome" placeholder="Nome produto">
+                    <input type="text" id="preco" placeholder="Preço (Ex: 25.50)">
+                    <select id="categoria">
+                        <option value="salgados">Salgados</option>
+                        <option value="espetinhos">Espetinhos</option>
+                        <option value="executivos">Pratos Executivos</option>
+                        <option value="porcoes">Porções</option>
+                        <option value="burgers-regionais">Burgers Regionais</option>
+                        <option value="acai">Açaí</option>
+                        <option value="sucos">Sucos Naturais</option>
+                        <option value="tradicionais">Lanches Tradicionais</option>
+                        <option value="frango">Lanches com Frango</option>
+                        <option value="file">Lanches com Filé</option>
+                        <option value="acrescimos">Acréscimos / Adicionais</option>
+                    </select>
+                </div>
+                <div class="btn-actions-container">
+                    <button id="btnSalvar" onclick="salvarProduto()">Cadastrar Produto</button>
+                    <button id="btnCancelarEdit" class="btn-cancelar" onclick="limparFormularioAdmin()" style="display: none;">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIREITA -->
+        <div class="right">
+            <div class="resumo-title">🧾 Pedido Corrente</div>
+            <div id="pedido"></div>
+
+            <!-- ATENDIMENTO -->
+            <div class="atendimento-box">
+                <h3>🍽️ Identificação</h3>
+                <select id="mesa">
+                    <option value="Mesa 01">Mesa 01</option>
+                    <option value="Mesa 02">Mesa 02</option>
+                    <option value="Mesa 03">Mesa 03</option>
+                    <option value="Mesa 04">Mesa 04</option>
+                    <option value="Mesa 05">Mesa 05</option>
+                    <option value="Mesa 06">Mesa 06</option>
+                    <option value="Mesa 07">Mesa 07</option>
+                    <option value="Mesa 08">Mesa 08</option>
+                    <option value="Mesa 09">Mesa 09</option>
+                    <option value="Mesa 10">Mesa 10</option>
+                    <option value="Delivery">🛵 Delivery</option>
+                </select>
+
+                <div id="deliveryArea" style="display: none;">
+                    <input type="text" id="cliente" placeholder="Nome cliente">
+                    <input type="text" id="telefone" placeholder="Telefone">
+                    <input type="text" id="endereco" placeholder="Endereço entrega">
+                </div>
+                
+                <!-- BLOCO DE OBSERVAÇÕES -->
+                <div style="margin-top: 12px;">
+                    <label style="font-size: 13px; font-weight: bold; color: var(--marrom); display: block; margin-bottom: 5px;">📝 Observações do Pedido:</label>
+                    <textarea id="obsPedido" placeholder="Ex: Sem cebola, ponto da carne, caprichar no molho..." style="width: 100%; padding: 10px; border-radius: 10px; border: 2px solid #ddd; font-size: 14px; resize: vertical; height: 60px; font-family: Arial, sans-serif;"></textarea>
+                </div>
+            </div>
+
+            <!-- PAGAMENTO -->
+            <div class="pagamento-box">
+                <h3>💳 Pagamento</h3>
+                <select id="pagamento">
+                    <option value="Dinheiro">💵 Dinheiro</option>
+                    <option value="PIX">⚡ PIX</option>
+                    <option value="Crédito">💳 Crédito</option>
+                    <option value="Débito">💳 Débito</option>
+                </select>
+
+                <select id="statusPedido">
+                    <option value="PENDENTE">⏳ Pendente</option>
+                    <option value="PAGO">✅ Pago</option>
+                </select>
+            </div>
+
+            <div class="total" id="total">TOTAL: R$ 0,00</div>
+            <button class="finalizar" onclick="finalizarPedido()">FINALIZAR PEDIDO</button>
+            <button class="imprimir" id="btnImprimir" onclick="window.print()">🖨️ IMPRIMIR PADRÃO</button>
+            <button class="imprimir-termica" id="btnImprimirTermica" onclick="enviarParaRawBT()">🖨️ IMPRIMIR DIRETO (RawBT)</button>
+        </div>
+    </div>
+</div>
+
+<!-- IMPRESSÃO -->
+<div id="printArea"></div>
+
+<script>
+let usuario = null;
+
+const cardapioInicial = [
+    { id: 101, nome: "Enroladinho (Salsicha e Queijo)", preco: 7.00, categoria: "salgados" },
+    { id: 102, nome: "Quibe de Arroz", preco: 7.00, categoria: "salgados" },
+    { id: 103, nome: "Quibe de Macaxeira", preco: 7.00, categoria: "salgados" },
+    { id: 104, nome: "Saltenha", preco: 8.00, categoria: "salgados" },
+    { id: 105, nome: "Charuto", preco: 18.00, categoria: "salgados" },
+    { id: 106, nome: "Tapioca Completa", preco: 20.00, categoria: "salgados" },
+    { id: 201, nome: "Espetinho Simples", preco: 15.00, categoria: "espetinhos" },
+    { id: 202, nome: "Espetinho Completo", preco: 25.00, categoria: "espetinhos" },
+    { id: 301, nome: "Prato Executivo: Filé de Frango", preco: 30.00, categoria: "executivos" },
+    { id: 302, nome: "Prato Executivo: Filé Mignon", preco: 35.00, categoria: "executivos" },
+    { id: 303, nome: "Prato Executivo: Picanha", preco: 35.00, categoria: "executivos" },
+    { id: 401, nome: "Batata Frita P", preco: 15.00, categoria: "porcoes" },
+    { id: 402, nome: "Batata Frita G", preco: 30.00, categoria: "porcoes" },
+    { id: 403, nome: "Batata com Calabresa Acebolada", preco: 40.00, categoria: "porcoes" },
+    { id: 501, nome: "Acreaninho", preco: 20.00, categoria: "burgers-regionais" },
+    { id: 502, nome: "Raízes Acreana", preco: 22.00, categoria: "burgers-regionais" },
+    { id: 503, nome: "Raízes da Terra", preco: 25.00, categoria: "burgers-regionais" },
+    { id: 504, nome: "Raizão na Brasa", preco: 27.00, categoria: "burgers-regionais" },
+    { id: 601, nome: "Açaí na Tigela (500 ml)", preco: 25.00, categoria: "acai" },
+    { id: 602, nome: "Açaí na Jarra (1 Litro)", preco: 50.00, categoria: "acai" },
+    { id: 701, nome: "Suco Natural Copo (320 ml)", preco: 8.00, categoria: "sucos" },
+    { id: 702, nome: "Suco Natural Copo (500 ml)", preco: 10.00, categoria: "sucos" },
+    { id: 703, nome: "Suco Natural Garrafa Viagem (500 ml)", preco: 12.00, categoria: "sucos" },
+    { id: 704, nome: "Suco Natural Garrafa Viagem (1 Litro)", preco: 22.00, categoria: "sucos" },
+    { id: 705, nome: "Suco Natural Jarra (1.2 Litros)", preco: 25.00, categoria: "sucos" },
+    { id: 801, nome: "Misto Quente", preco: 7.00, categoria: "tradicionais" },
+    { id: 802, nome: "Burguer", preco: 10.00, categoria: "tradicionais" },
+    { id: 803, nome: "X Salada", preco: 15.00, categoria: "tradicionais" },
+    { id: 804, nome: "X Egg", preco: 15.00, categoria: "tradicionais" },
+    { id: 805, nome: "X Saladog", preco: 15.00, categoria: "tradicionais" },
+    { id: 806, nome: "X Salabanana", preco: 17.00, categoria: "tradicionais" },
+    { id: 807, nome: "X Bacon", preco: 17.00, categoria: "tradicionais" },
+    { id: 808, nome: "X Calabresa", preco: 17.00, categoria: "tradicionais" },
+    { id: 809, nome: "X Calabregg", preco: 18.00, categoria: "tradicionais" },
+    { id: 810, nome: "X Rango", preco: 20.00, categoria: "tradicionais" },
+    { id: 811, nome: "X Tudo", preco: 22.00, categoria: "tradicionais" },
+    { id: 901, nome: "X Frango", preco: 18.00, categoria: "frango" },
+    { id: 902, nome: "X Franburguer", preco: 20.00, categoria: "frango" },
+    { id: 903, nome: "X Frango Calabresa", preco: 20.00, categoria: "frango" },
+    { id: 904, nome: "X Frango Bacon", preco: 20.00, categoria: "frango" },
+    { id: 905, nome: "X Frango Tudo", preco: 25.00, categoria: "frango" },
+    { id: 1001, nome: "X Filé", preco: 20.00, categoria: "file" },
+    { id: 1002, nome: "X Filé Burguer", preco: 25.00, categoria: "file" },
+    { id: 1003, nome: "X Filé Calabresa", preco: 25.00, categoria: "file" },
+    { id: 1004, nome: "X Filé Bacon", preco: 25.00, categoria: "file" },
+    { id: 1005, nome: "X Filé Frango", preco: 25.00, categoria: "file" },
+    { id: 1006, nome: "X Filé Tudo", preco: 27.00, categoria: "file" },
+    { id: 1007, nome: "X Raízes do Acre", preco: 28.00, categoria: "file" },
+    { id: 1008, nome: "X Raizão", preco: 37.00, categoria: "file" },
+    { id: 1101, nome: "Adicional: Burger de Costela", preco: 10.00, categoria: "acrescimos" },
+    { id: 1102, nome: "Adicional: Filé", preco: 10.00, categoria: "acrescimos" },
+    { id: 1103, nome: "Adicional: Carne Burger", preco: 8.00, categoria: "acrescimos" },
+    { id: 1104, nome: "Adicional: Bacon", preco: 7.00, categoria: "acrescimos" },
+    { id: 1105, nome: "Adicional: Frango", preco: 7.00, categoria: "acrescimos" },
+    { id: 1106, nome: "Adicional: Leite Cond. / Pó (Açaí)", preco: 5.00, categoria: "acrescimos" },
+    { id: 1107, nome: "Adicional: Ovo", preco: 5.00, categoria: "acrescimos" },
+    { id: 1108, nome: "Adicional: Outros Acréscimos", preco: 7.00, categoria: "acrescimos" }
+];
+
+let produtos = JSON.parse(localStorage.getItem("produtos_raizes")) || cardapioInicial;
+let pedido = [];
+let categoriaAtual = "todos";
+let textoPedidoBruto = "";
+
+/* LOGIN SEGURO */
+function login() {
+    const u = document.getElementById("user").value.trim().toLowerCase();
+    const p = document.getElementById("pass").value.trim();
+
+    if ((u === "admin" && p === "123") || (u === "garcom" && p === "123")) {
+        usuario = u;
+        document.getElementById("login").style.display = "none";
+        document.getElementById("app").style.display = "block";
+
+        if (usuario === "admin") {
+            document.getElementById("adminPanel").style.display = "block";
+        } else {
+            document.getElementById("adminPanel").style.display = "none";
+        }
+        renderizar();
+    } else {
+        alert("Usuário ou Senha incorretos.\n\nDica: Use admin ou garcom em letras minúsculas e senha 123.");
+    }
+}
+
+function logout() {
+    location.reload();
+}
+
+/* RENDER PRODUTOS */
+function renderizar() {
+    const area = document.getElementById("produtos");
+    area.innerHTML = "";
+
+    const lista = categoriaAtual === "todos" 
+        ? produtos 
+        : produtos.filter(p => p.categoria === categoriaAtual);
+
+    lista.forEach(prod => {
+        area.innerHTML += `
+            <div class="card">
+                <h3>${prod.nome}</h3>
+                <div>
+                    <div class="preco">R$ ${prod.preco.toFixed(2)}</div>
+                    <button class="btn-add" onclick="adicionar(${prod.id})">+ Adicionar</button>
+                    ${usuario === "admin" ? `
+                        <button class="btn-edit" onclick="carregarParaEditar(${prod.id})">Alterar</button>
+                        <button class="btn-delete" onclick="excluirProduto(${prod.id})">Excluir</button>
+                    ` : ""}
+                </div>
+            </div>
+        `;
+    });
+}
+
+/* FILTRO */
+function filtrar(cat, btn) {
+    categoriaAtual = cat;
+    document.querySelectorAll(".categorias button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderizar();
+}
+
+/* ADICIONAR AO PEDIDO */
+function adicionar(id) {
+    const produto = produtos.find(p => p.id === id);
+    const item = pedido.find(i => i.id === id);
+
+    if (item) {
+        item.qtd++;
+    } else {
+        pedido.push({ ...produto, qtd: 1 });
+    }
+    renderPedido();
+}
+
+/* ALTERAR QUANTIDADE */
+function alterar(id, valor) {
+    const item = pedido.find(i => i.id === id);
+    if (!item) return;
+
+    item.qtd += valor;
+    if (item.qtd <= 0) {
+        pedido = pedido.filter(i => i.id !== id);
+    }
+    renderPedido();
+}
+
+/* RENDER RESUMO PEDIDO */
+function renderPedido() {
+    const area = document.getElementById("pedido");
+    area.innerHTML = "";
+    let total = 0;
+
+    pedido.forEach(item => {
+        const subtotal = item.preco * item.qtd;
+        total += subtotal;
+
+        area.innerHTML += `
+            <div class="item">
+                <div class="item-info">
+                    <span class="item-qtd-badge">${item.qtd}x</span> ${item.nome}<br>
+                    <small style="color: #666; font-size:12px;">R$ ${subtotal.toFixed(2)}</small>
+                </div>
+                <div class="item-controles">
+                    <button onclick="alterar(${item.id}, -1)">-</button>
+                    <button onclick="alterar(${item.id}, 1)">+</button>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById("total").innerHTML = `TOTAL: R$ ${total.toFixed(2)}`;
+}
+
+/* CADASTRAR OU ALTERAR PRODUTO */
+function salvarProduto() {
+    const editId = document.getElementById("editId").value;
+    const nome = document.getElementById("nome").value.trim();
+    let precoRaw = document.getElementById("preco").value.trim();
+    
+    precoRaw = precoRaw.replace(',', '.');
+    const preco = parseFloat(precoRaw);
+    const categoria = document.getElementById("categoria").value;
+
+    if (!nome || isNaN(preco) || preco <= 0) {
+        alert("Preencha o nome e um preço válido.");
+        return;
+    }
+
+    if (editId) {
+        const index = produtos.findIndex(p => p.id == editId);
+        if (index !== -1) {
+            produtos[index].nome = nome;
+            produtos[index].preco = preco;
+            produtos[index].categoria = categoria;
+            alert("Produto alterado com sucesso!");
+        }
+    } else {
+        const novo = {
+            id: Date.now(),
+            nome,
+            preco,
+            categoria
+        };
+        produtos.push(novo);
+        alert("Produto cadastrado com sucesso!");
+    }
+
+    salvarEAtualizar();
+    limparFormularioAdmin();
+}
+
+function carregarParaEditar(id) {
+    const prod = produtos.find(p => p.id === id);
+    if (!prod) return;
+
+    document.getElementById("editId").value = prod.id;
+    document.getElementById("nome").value = prod.nome;
+    document.getElementById("preco").value = prod.preco.toFixed(2);
+    document.getElementById("categoria").value = prod.categoria;
+
+    document.getElementById("adminTitle").innerText = "📝 Alterar Produto";
+    document.getElementById("btnSalvar").innerText = "Salvar Alterações";
+    document.getElementById("btnCancelarEdit").style.display = "block";
+    
+    document.getElementById("adminPanel").scrollIntoView({ behavior: 'smooth' });
+}
+
+function limparFormularioAdmin() {
+    document.getElementById("editId").value = "";
+    document.getElementById("nome").value = "";
+    document.getElementById("preco").value = "";
+    document.getElementById("adminTitle").innerText = "⚙️ Cadastrar Novo Produto";
+    document.getElementById("btnSalvar").innerText = "Cadastrar Produto";
+    document.getElementById("btnCancelarEdit").style.display = "none";
+}
+
+function excluirProduto(id) {
+    if (confirm("Deseja realmente excluir este produto do cardápio?")) {
+        produtos = produtos.filter(p => p.id !== id);
+        salvarEAtualizar();
+        if(document.getElementById("editId").value == id) {
+            limparFormularioAdmin();
+        }
+    }
+}
+
+function salvarEAtualizar() {
+    localStorage.setItem("produtos_raizes", JSON.stringify(produtos));
+    renderizar();
+    renderPedido();
+}
+
+document.getElementById("mesa").addEventListener("change", function() {
+    const delivery = document.getElementById("deliveryArea");
+    delivery.style.display = this.value === "Delivery" ? "block" : "none";
+});
+
+/* FINALIZAR PEDIDO */
+function finalizarPedido() {
+    if (pedido.length === 0) {
+        alert("Adicione itens ao pedido primeiro!");
+        return;
+    }
+
+    const mesa = document.getElementById("mesa").value;
+    const pagamento = document.getElementById("pagamento").value;
+    const status = document.getElementById("statusPedido").value;
+    const obs = document.getElementById("obsPedido").value.trim();
+    
+    const agora = new Date();
+    const dataFormatada = agora.toLocaleDateString('pt-BR');
+    const horaFormatada = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const numPedido = Math.floor(1000 + Math.random() * 9000);
+
+    let total = 0;
+    pedido.forEach(item => { total += item.preco * item.qtd; });
+
+    // HTML DO CUPOM
+    let html = `
+        <div style="text-align: center; margin-bottom: 10px;">
+            <h2 style="font-size: 16px; font-weight: bold; margin: 0;">🌿 RAÍZES DO ACRE</h2>
+            <p style="font-size: 11px; margin: 2px 0;">Palhoça - SC</p>
+            <p style="font-size: 14px; font-weight: bold; margin: 5px 0; border: 1px solid #000; padding: 4px; display: inline-block;">
+                PEDIDO #${numPedido}
+            </p>
+        </div>
+        
+        <p style="margin: 3px 0; font-size: 11px;"><b>Data:</b> ${dataFormatada} - ${horaFormatada}</p>
+        <p style="margin: 3px 0; font-size: 12px;"><b>Destino:</b> ${mesa.toUpperCase()}</p>
+        
+        <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+    `;
+
+    // TEXTO BRUTO PARA IMPRESSÃO TÉRMICA
+    textoPedidoBruto = `🌿 RAÍZES DO ACRE\n`;
+    textoPedidoBruto += `Palhoça - SC\n`;
+    textoPedidoBruto += `==============================\n`;
+    textoPedidoBruto += `       PEDIDO #${numPedido}\n`;
+    textoPedidoBruto += `==============================\n`;
+    textoPedidoBruto += `Data: ${dataFormatada} - ${horaFormatada}\n`;
+    textoPedidoBruto += `Destino: ${mesa.toUpperCase()}\n`;
+    textoPedidoBruto += `------------------------------\n`;
+
+    if (obs) {
+        html += `
+            <div style="font-size: 11px; margin-bottom: 6px; background: #f9f9f9; padding: 4px; border: 1px solid #000;">
+                <b>OBSERVAÇÕES:</b> ${obs}
+            </div>
+            <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+        `;
+        textoPedidoBruto += `OBSERVAÇÕES: ${obs}\n`;
+        textoPedidoBruto += `------------------------------\n`;
+    }
+
+    if (mesa === "Delivery") {
+        const cliente = document.getElementById("cliente").value.trim() || "Não informado";
+        const telefone = document.getElementById("telefone").value.trim() || "Não informado";
+        const endereco = document.getElementById("endereco").value.trim() || "Não informado";
+
+        html += `
+            <div style="font-size: 11px; margin-bottom: 6px;">
+                <p style="margin: 2px 0;"><b>CLIENTE:</b> ${cliente}</p>
+                <p style="margin: 2px 0;"><b>FONE:</b> ${telefone}</p>
+                <p style="margin: 2px 0;"><b>ENDEREÇO:</b> ${endereco}</p>
+            </div>
+            <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+        `;
+
+        textoPedidoBruto += `CLIENTE: ${cliente}\n`;
+        textoPedidoBruto += `FONE: ${telefone}\n`;
+        textoPedidoBruto += `ENDEREÇO: ${endereco}\n`;
+        textoPedidoBruto += `------------------------------\n`;
+    }
+
+    html += `<div style="margin: 5px 0; font-size: 12px; font-weight: bold; text-align: center;">ITENS DO PEDIDO</div>`;
+    textoPedidoBruto += `       ITENS DO PEDIDO\n`;
+
+    pedido.forEach(item => {
+        let subtotalItem = item.preco * item.qtd;
+        
+        html += `
+            <div style="display: block; margin-bottom: 6px; font-size: 12px;">
+                <span style="font-size: 13px; font-weight: bold;">${item.qtd}x</span> ${item.nome}
+                <div style="text-align: right; font-size: 11px; font-weight: normal; margin-top: 1px;">R$ ${subtotalItem.toFixed(2)}</div>
+            </div>
+        `;
+        
+        textoPedidoBruto += `${item.qtd}x ${item.nome}\n`;
+        textoPedidoBruto += `                 R$ ${subtotalItem.toFixed(2)}\n`;
+    });
+
+    html += `
+        <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+        <div style="font-size: 12px; margin-bottom: 4px;">
+            <p style="margin: 2px 0;"><b>PAGAMENTO:</b> ${pagamento}</p>
+            <p style="margin: 2px 0;"><b>STATUS:</b> ${status}</p>
+        </div>
+        <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+        <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; margin-top: 5px;">
+            <span>TOTAL GERAL:</span>
+            <span>R$ ${total.toFixed(2)}</span>
+        </div>
+        <div style="text-align: center; margin-top: 15px; font-size: 11px; font-style: italic;">
+            *** Obrigado pela Preferência! ***
+        </div>
+    `;
+
+    textoPedidoBruto += `------------------------------\n`;
+    textoPedidoBruto += `PAGAMENTO: ${pagamento}\n`;
+    textoPedidoBruto += `STATUS: ${status}\n`;
+    textoPedidoBruto += `------------------------------\n`;
+    textoPedidoBruto += `TOTAL GERAL:       R$ ${total.toFixed(2)}\n`;
+    textoPedidoBruto += `==============================\n`;
+    textoPedidoBruto += ` *** Obrigado pela Preferência! ***\n\n\n`;
+
+    document.getElementById("printArea").innerHTML = html;
+    
+    document.getElementById("btnImprimir").style.display = "block";
+    document.getElementById("btnImprimirTermica").style.display = "block";
+
+    alert("Pedido finalizado com sucesso!");
+
+    pedido = [];
+    renderPedido();
+    if(document.getElementById("cliente")) document.getElementById("cliente").value = "";
+    if(document.getElementById("telefone")) document.getElementById("telefone").value = "";
+    if(document.getElementById("endereco")) document.getElementById("endereco").value = "";
+    if(document.getElementById("obsPedido")) document.getElementById("obsPedido").value = "";
+}
+
+/* ENVIAR DIRETAMENTE PARA O RAWBT */
+function enviarParaRawBT() {
+    if (!textoPedidoBruto) {
+        alert("Nenhum pedido finalizado para imprimir.");
+        return;
+    }
+    try {
+        const linkRawBT = "rawbt://base64," + btoa(unescape(encodeURIComponent(textoPedidoBruto)));
+        window.location.href = linkRawBT;
+    } catch (err) {
+        alert("Erro ao direcionar para o RawBT. Tentando copiar para a área de transferência...");
+        navigator.clipboard.writeText(textoPedidoBruto);
+    }
+}
+</script>
+</body>
+</html>
